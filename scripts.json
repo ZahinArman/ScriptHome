@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Morning Assistant",
+    "does": "Opens Notion, Notion Calendar and Todoist and snaps them into my morning layout.",
+    "why": "",
+    "path": "D:\\CodingProjects\\DoomSaveList\\assistant\\morning-open.ps1",
+    "runs": "At logon and on unlock",
+    "lastSeen": "2026-12-12"
+  },
+  {
+    "name": "Dictation Switcher",
+    "does": "Uses Wispr Flow until its weekly word limit runs out, then swaps to Handy until Monday.",
+    "why": "",
+    "path": "D:\\Tools\\DictationSwitcher\\switcher.ps1",
+    "runs": "At logon",
+    "lastSeen": "2026-12-12"
+  }
+]

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ScriptHome</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230071E3'/%3E%3Cpath d='M9.5 11 14.5 16 9.5 21' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M17.5 21H23' stroke='white' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #F5F5F7; --window: #FFFFFF; --sidebar: #F2F2F5; --line: rgba(0,0,0,0.08);
+  --text: #1D1D1F; --muted: #6E6E73; --hover: rgba(0,0,0,0.05); --well: #F5F5F7;
+  --accent: #0071E3; --on-accent: #FFFFFF; --ok: #248A3D; --warn: #C25E00;
+  --warn-bg: #FFF4E5; --warn-text: #7A3E00; --ring: #8E8E93;
+  --bar: rgba(255,255,255,0.72); --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 12px 32px rgba(0,0,0,0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000; --window: #1C1C1E; --sidebar: #232326; --line: rgba(255,255,255,0.1);
+    --text: #F5F5F7; --muted: #A1A1A6; --hover: rgba(255,255,255,0.07); --well: #2C2C2E;
+    --accent: #0A84FF; --ok: #30D158; --warn: #FF9F0A;
+    --warn-bg: #3A2A12; --warn-text: #FFD60A; --ring: #8E8E93;
+    --bar: rgba(28,28,30,0.72); --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 12px 32px rgba(0,0,0,0.4);
+  }
+}
+* { box-sizing: border-box; }
+html { font: 100%/1.5 system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
+
+.window { max-width: 1180px; min-height: calc(100vh - 48px); margin: 0 auto; display: flex; flex-wrap: wrap; background: var(--window); border-radius: 14px; border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; }
+
+.sidebar { flex: 1 1 240px; max-width: 280px; background: var(--sidebar); border-right: 1px solid var(--line); padding: 20px 12px; display: flex; flex-direction: column; gap: 20px; }
+.brand { padding: 0 12px; display: flex; flex-direction: column; gap: 2px; }
+.brand-name { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.brand-count, .group-head { font-size: 12px; color: var(--muted); }
+.group { display: flex; flex-direction: column; gap: 2px; }
+.group-head { display: flex; justify-content: space-between; padding: 0 12px 4px; font-weight: 600; }
+
+.row { all: unset; box-sizing: border-box; cursor: default; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 36px; padding: 8px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--text); transition: background-color 120ms ease; }
+.row.inactive { color: var(--muted); }
+.row:hover { background-color: var(--hover); }
+.row[aria-current="true"], .row[aria-current="true"]:hover { background-color: var(--accent); color: var(--on-accent); }
+.row:active { transform: scale(0.98); transition: transform 100ms cubic-bezier(0.23, 1, 0.32, 1); }
+.row:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 1px; }
+.row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; border: 1.5px solid transparent; }
+.dot.ok { background: var(--ok); border-color: var(--ok); }
+.dot.warn { background: var(--warn); border-color: var(--warn); }
+.dot.off { border-color: var(--ring); }
+.row[aria-current="true"] .dot { background: var(--on-accent); border-color: var(--on-accent); }
+.row[aria-current="true"] .dot.off { background: transparent; }
+
+.main { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; }
+.bar { position: sticky; top: 0; height: 52px; flex: none; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--bar); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); box-shadow: 0 1px 0 var(--line); }
+.bar-title { font-size: 13px; font-weight: 600; }
+.bar-time { font-size: 12px; color: var(--muted); }
+
+.detail { padding: 40px 48px 48px; max-width: 720px; display: flex; flex-direction: column; gap: 28px; }
+.title { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.022em; overflow-wrap: anywhere; }
+.title.inactive { color: var(--muted); }
+.status { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 15px; color: var(--muted); }
+
+.notice { display: flex; gap: 10px; align-items: flex-start; background: var(--warn-bg); color: var(--warn-text); border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.45; }
+.notice svg { flex: none; margin-top: 2px; }
+
+.section { display: flex; flex-direction: column; gap: 6px; }
+.section h2 { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.section p { margin: 0; font-size: 17px; line-height: 1.47; letter-spacing: -0.01em; }
+.section p.empty { color: var(--muted); }
+
+.well { background: var(--well); border-radius: 12px; display: flex; flex-direction: column; }
+.well-row { display: flex; justify-content: space-between; gap: 24px; padding: 13px 16px; font-size: 14px; }
+.well-row + .well-row { position: relative; }
+.well-row + .well-row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--line); }
+.well-row > :first-child { color: var(--muted); flex: none; }
+.well-row > :last-child { text-align: right; }
+.well-row.stack { flex-direction: column; gap: 4px; }
+.well-row.stack > :last-child { text-align: left; }
+.mono { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
+
+.empty-state { margin: auto; padding: 48px; text-align: center; color: var(--muted); max-width: 420px; }
+.empty-state h1 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.01em; color: var(--text); }
+
+@media (max-width: 640px) {
+  body { padding: 0; }
+  .window { border-radius: 0; border: 0; min-height: 100vh; }
+  .sidebar { max-width: none; border-right: 0; border-bottom: 1px solid var(--line); }
+  .detail { padding: 28px 20px 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .row:active { transform: none; } }
+@media (prefers-reduced-transparency: reduce) { .bar { background: var(--window); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@media (prefers-contrast: more) { :root { --line: rgba(127,127,127,0.6); --muted: var(--text); } }
+</style>
+</head>
+<body>
+<div class="window">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-name">ScriptHome</span>
+      <span class="brand-count" id="count"></span>
+    </div>
+    <nav aria-label="Scripts" id="nav"></nav>
+  </aside>
+  <main class="main">
+    <div class="bar">
+      <span class="bar-title" id="bar-title"></span>
+      <span class="bar-time" id="bar-time"></span>
+    </div>
+    <div id="detail" style="display: contents"></div>
+  </main>
+</div>
+
+<script id="data" type="application/json">__SCRIPTHOME_DATA__</script>
+<script>
+(function () {
+  'use strict';
+  var data = JSON.parse(document.getElementById('data').textContent);
+  var scripts = data.scripts || [];
+  var active = scripts.filter(function (s) { return s.active; });
+  var inactive = scripts.filter(function (s) { return !s.active; });
+  var ordered = active.concat(inactive);
+  var selectedId = null;
+
+  // ---- formatting ----
+  function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  function dayWord(d) {
+    var now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
+    if (sameDay(d, now)) return 'today';
+    if (sameDay(d, y)) return 'yesterday';
+    var opts = { month: 'short', day: 'numeric' };
+    if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
+    return d.toLocaleDateString(undefined, opts);
+  }
+  function timeWord(d) { return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+  function when(iso) { var d = new Date(iso); return dayWord(d) + ' at ' + timeWord(d); }
+  function dateOnly(ymd) { var p = ymd.split('-'); return dayWord(new Date(+p[0], +p[1] - 1, +p[2])); }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+  var healthLabel = { ok: 'Finished OK', running: 'Running now', warn: 'Stopped early', failed: 'Failed', never: "Hasn't run yet", manual: 'Run by hand', unknown: 'Not tracked' };
+
+  function dotClass(s) { if (!s.active) return 'off'; return (s.health === 'warn' || s.health === 'failed') ? 'warn' : 'ok'; }
+
+  function statusLine(s) {
+    if (!s.active) return 'Inactive · ' + s.inactiveReason + (s.lastSeen ? ' · last seen ' + dateOnly(s.lastSeen) : '');
+    switch (s.health) {
+      case 'running': return 'Active · running now';
+      case 'ok': return s.lastRun ? 'Active · ran ' + when(s.lastRun) : 'Active';
+      case 'warn': case 'failed': return 'Active · not running right now';
+      case 'never': return "Active · hasn't run yet";
+      case 'manual': return 'Active · you run it by hand';
+      default: return 'Active';
+    }
+  }
+
+  function warning(s) {
+    if (!s.active) return null;
+    var at = s.lastRun ? ' ' + when(s.lastRun) : '';
+    if (s.health === 'warn') return 'It stopped early' + at + ' and isn’t running now.';
+    if (s.health === 'failed') return 'Its last run' + at + ' failed (code ' + s.resultCode + ').';
+    return null;
+  }
+
+  function lastRunText(s) {
+    if (s.health === 'manual') return 'Run by hand';
+    if (!s.lastRun) return s.health === 'never' ? "Hasn't run yet" : 'Not tracked';
+    var label = s.health === 'failed' ? 'Failed (' + s.resultCode + ')' : (healthLabel[s.health] || '');
+    return cap(when(s.lastRun)) + (label ? ' · ' + label : '');
+  }
+
+  // ---- building DOM (textContent only: paths and notes are never parsed as HTML) ----
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function renderNav() {
+    var nav = document.getElementById('nav');
+    nav.textContent = '';
+    nav.style.cssText = 'display:flex;flex-direction:column;gap:16px';
+    [['Active', active], ['Inactive', inactive]].forEach(function (g) {
+      if (!g[1].length) return;
+      var group = el('div', 'group');
+      var head = el('div', 'group-head');
+      head.appendChild(el('span', null, g[0]));
+      head.appendChild(el('span', null, String(g[1].length)));
+      group.appendChild(head);
+      g[1].forEach(function (s) {
+        var b = el('button', 'row' + (s.active ? '' : ' inactive'));
+        b.type = 'button';
+        b.dataset.id = s.id;
+        b.setAttribute('aria-current', s.id === selectedId ? 'true' : 'false');
+        b.tabIndex = s.id === selectedId ? 0 : -1;
+        b.appendChild(el('span', 'row-name', s.name));
+        var d = el('span', 'dot ' + dotClass(s)); d.setAttribute('aria-hidden', 'true');
+        b.appendChild(d);
+        b.addEventListener('click', function () { select(s.id); });
+        group.appendChild(b);
+      });
+      nav.appendChild(group);
+    });
+  }
+
+  function wellRow(label, value, opts) {
+    var r = el('div', 'well-row' + (opts && opts.stack ? ' stack' : ''));
+    r.appendChild(el('span', null, label));
+    r.appendChild(el('span', opts && opts.mono ? 'mono' : null, value));
+    return r;
+  }
+
+  function renderDetail(s) {
+    var host = document.getElementById('detail');
+    host.textContent = '';
+    document.getElementById('bar-title').textContent = s ? (s.active ? 'Active' : 'Inactive') : '';
+
+    if (!s) {
+      var empty = el('div', 'empty-state');
+      empty.appendChild(el('h1', null, 'No Scripts yet'));
+      empty.appendChild(el('p', null, 'ScriptHome lists scripts that run at logon or on a schedule. Scripts you start by hand can be added to scripts.json.'));
+      host.appendChild(empty);
+      return;
+    }
+
+    var d = el('div', 'detail');
+    var head = el('div');
+    head.appendChild(el('h1', 'title' + (s.active ? '' : ' inactive'), s.name));
+    var st = el('div', 'status');
+    var dot = el('span', 'dot ' + dotClass(s)); dot.setAttribute('aria-hidden', 'true');
+    st.appendChild(dot);
+    st.appendChild(el('span', null, statusLine(s)));
+    head.appendChild(st);
+    d.appendChild(head);
+
+    var w = warning(s);
+    if (w) {
+      var n = el('div', 'notice'); n.setAttribute('role', 'status');
+      n.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8 14.6 13.5H1.4Z"/><path d="M8 6.2v3.3"/><path d="M8 11.6v.1"/></svg>');
+      n.appendChild(el('span', null, w));
+      d.appendChild(n);
+    }
+
+    [['What it does', s.does], ['Why I made it', s.why]].forEach(function (p) {
+      var sec = el('section', 'section');
+      sec.appendChild(el('h2', null, p[0]));
+      sec.appendChild(el('p', p[1] ? null : 'empty', p[1] || 'No note yet.'));
+      d.appendChild(sec);
+    });
+
+    var well = el('section', 'well'); well.setAttribute('aria-label', 'Details');
+    well.appendChild(wellRow(s.active ? 'Runs' : 'Ran', s.runs || 'Unknown'));
+    well.appendChild(wellRow('Last run', lastRunText(s)));
+    well.appendChild(wellRow('Language', s.language));
+    well.appendChild(wellRow('Location', s.path, { stack: true, mono: true }));
+    d.appendChild(well);
+
+    host.appendChild(d);
+  }
+
+  function select(id, focus) {
+    selectedId = id;
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    // Update the rows in place (no rebuild), so focus stays where it is.
+    Array.prototype.forEach.call(document.querySelectorAll('.row'), function (b) {
+      var on = b.dataset.id === id;
+      b.setAttribute('aria-current', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    renderDetail(ordered.filter(function (s) { return s.id === id; })[0]);
+  }
+
+  // Arrow keys move through the list, like a Mac sidebar. No animation on keyboard moves.
+  document.getElementById('nav').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    var i = ordered.findIndex(function (s) { return s.id === selectedId; });
+    var next = ordered[i + (e.key === 'ArrowDown' ? 1 : -1)];
+    if (next) { e.preventDefault(); select(next.id, true); }
+  });
+
+  document.getElementById('count').textContent = scripts.length === 1 ? '1 script' : scripts.length + ' scripts';
+  document.getElementById('bar-time').textContent = 'Checked ' + when(data.checkedAt);
+
+  var fromHash = decodeURIComponent(location.hash.slice(1));
+  var start = ordered.filter(function (s) { return s.id === fromHash; })[0] || ordered[0];
+  renderNav();
+  if (start) select(start.id); else renderDetail(null);
+})();
+</script>
+</body>
+</html>
